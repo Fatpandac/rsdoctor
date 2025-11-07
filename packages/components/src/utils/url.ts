@@ -45,8 +45,6 @@ export function getDataJsonUrlFromUrlQuery(): string | void {
     if (queryIndex !== -1) {
       const queryString = hashFragment.substring(queryIndex + 1);
       const urlParams = new URLSearchParams(queryString);
-      console.log(Client.RsdoctorClientUrlQuery)
-      console.log(urlParams.get(Client.RsdoctorClientUrlQuery.DataJson),urlParams.get('datajson'), '>>>>>>>>>>>>>.');
       dataJsonUrl=
         urlParams.get(Client.RsdoctorClientUrlQuery.DataJson) || undefined;
       console.log(dataJsonUrl, 'dataJsonUrl from manual parsing');
