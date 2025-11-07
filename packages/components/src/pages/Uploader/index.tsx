@@ -1,13 +1,43 @@
 import { InboxOutlined } from '@ant-design/icons';
 import { Common } from '@rsdoctor/types';
 import { message, Spin, Upload, UploadFile } from 'antd';
-import React, { useState } from 'react';
-import { readJSONByFileReader } from '../../utils';
+import React, { useEffect, useState } from 'react';
+import { fetchJSONByUrl, getDataJsonUrlFromUrlQuery, readJSONByFileReader } from '../../utils';
 import { isRspackStats } from '../../utils/stats';
 import { handleRspackStats, handleRsdoctorManifest } from './utils';
 
 const Component: React.FC = () => {
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      const dataJsonUrl = getDataJsonUrlFromUrlQuery()
+      console.log(dataJsonUrl);
+      if (!dataJsonUrl) return;
+      console.log('dataJsonUrl', dataJsonUrl);
+      setLoading(true);
+
+      try {
+        const json = await fetchJSONByUrl(dataJsonUrl);
+        if (!json || typeof json !== 'object') {
+          throw new Error('Invalid JSON format');
+        }
+
+        if (isRspackStats(json)) {
+          await handleRspackStats(json);
+        } else {
+          handleRsdoctorManifest(json);
+        }
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error ? err.message : 'Unknown error';
+        message.error(`Upload failed: ${errorMessage}`);
+        console.error('Upload error:', err);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
 
   // Main file upload processing function
   const handleFileUpload = async (file: UploadFile) => {

@@ -29,6 +29,35 @@ export function getManifestUrlFromUrlQuery(): string | void {
   }
 }
 
+export function getDataJsonUrlFromUrlQuery(): string | void {
+  const { query } = parse(location.href, true);
+  let dataJsonUrl = query[Client.RsdoctorClientUrlQuery.DataJson];
+
+  if (!dataJsonUrl && location.hash) {
+    const hashUrl = parse(location.hash, true);
+    dataJsonUrl = hashUrl.query[Client.RsdoctorClientUrlQuery.DataJson];
+  }
+
+    // If still not found, try manual parsing of hash fragment
+  if (!dataJsonUrl && location.hash) {
+    const hashFragment = location.hash;
+    const queryIndex = hashFragment.indexOf('?');
+    if (queryIndex !== -1) {
+      const queryString = hashFragment.substring(queryIndex + 1);
+      const urlParams = new URLSearchParams(queryString);
+      console.log(Client.RsdoctorClientUrlQuery)
+      console.log(urlParams.get(Client.RsdoctorClientUrlQuery.DataJson),urlParams.get('datajson'), '>>>>>>>>>>>>>.');
+      dataJsonUrl=
+        urlParams.get(Client.RsdoctorClientUrlQuery.DataJson) || undefined;
+      console.log(dataJsonUrl, 'dataJsonUrl from manual parsing');
+    }
+  }
+
+  if (dataJsonUrl) {
+    return decodeURIComponent(dataJsonUrl);
+  }
+}
+
 export function getEnableRoutesFromUrlQuery(): string[] | void {
   const { query } = parse(location.href, true);
   let enableRoutesStr = query[Client.RsdoctorClientUrlQuery.EnableRoutes];

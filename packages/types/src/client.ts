@@ -2,6 +2,7 @@ export enum RsdoctorClientUrlQuery {
   BundleDiffFiles = '__bundle_files__',
   ManifestFile = 'manifest',
   EnableRoutes = 'enableRoutes',
+  DataJson = 'datajson',
 }
 
 export enum RsdoctorClientRoutes {
